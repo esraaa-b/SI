@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -12,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity
 @Table(name = "vehicule")
 @Getter
@@ -44,21 +47,30 @@ public class Vehicule {
     @Column(nullable = false, length = 20)
     private StatutVehicule statut;
 
-    // Association Agence -> Vehicule (côté propriétaire)
+    // Côté propriétaire (clé étrangère id_agence), sans cascade.
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_agence")
     private Agence agence;
 
-    // Association Vehicule <-> Equipement (côté propriétaire avec @JoinTable)
+    // Côté propriétaire du ManyToMany (table de jointure vehicule_equipement), sans cascade.
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "vehicule_equipement",
-        joinColumns = @JoinColumn(name = "id_vehicule"),
-        inverseJoinColumns = @JoinColumn(name = "id_equipement")
-    )
+    @JoinTable(name = "vehicule_equipement",
+            joinColumns = @JoinColumn(name = "id_vehicule"),
+            inverseJoinColumns = @JoinColumn(name = "id_equipement"))
     private Set<Equipement> equipements = new HashSet<>();
 
-    // Association Vehicule -> Maintenance (côté inverse avec CascadeType.PERSIST)
+    // Côté inverse, PERSIST uniquement.
+    @JsonIgnore
     @OneToMany(mappedBy = "vehicule", cascade = CascadeType.PERSIST, fetch = FetchType.LAZY)
     private List<Maintenance> maintenances = new ArrayList<>();
+
+    public void addEquipement(Equipement equipement) {
+        equipements.add(equipement);
+        equipement.getVehicules().add(this);
+    }
+
+    public void addMaintenance(Maintenance maintenance) {
+        maintenances.add(maintenance);
+        maintenance.setVehicule(this);
+    }
 }
