@@ -5,6 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
@@ -27,6 +28,9 @@ public class Maintenance {
 
     @Column(length = 255)
     private String description;
+
+    @Column(precision = 10, scale = 2)
+    private BigDecimal cout;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Vehicule vehicule;
