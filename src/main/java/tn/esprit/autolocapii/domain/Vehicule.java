@@ -48,11 +48,6 @@ public class Vehicule {
     private List<Maintenance> maintenances = new ArrayList<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-            name = "vehicule_equipement",
-            joinColumns = @JoinColumn(name = "vehicule_id"),
-            inverseJoinColumns = @JoinColumn(name = "equipement_id")
-    )
     private Set<Equipement> equipements = new HashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
